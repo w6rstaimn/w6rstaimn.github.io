@@ -1,0 +1,31 @@
+---
+import { getAllLogs } from '@/lib/log'
+import { href } from '@/lib/url'
+
+interface Props {
+  current?: 'log' | 'writeup'
+}
+
+const { current } = Astro.props
+const [latest] = await getAllLogs()
+const latestHref = latest ? href(`/log/${latest.id}/`) : href('/')
+---
+
+<header class="topbar">
+  <a class="brand" href={href('/')}>
+    <span class="seal seal-lg" aria-hidden="true">記</span>
+    <span class="prompt" aria-hidden="true"
+      ><b>w6rst</b><span class="tilde">@</span>notes<span class="tilde">:~$</span></span
+    >
+    <span class="visually-hidden">Field notes — home</span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href={href('/')} aria-current={current === 'log' ? 'page' : undefined}>./log</a>
+    <a href={latestHref} aria-current={current === 'writeup' ? 'page' : undefined}
+      >cat latest</a
+    >
+    <a href={`${href('/')}#about`}>whoami</a>
+    <a href="https://ctftime.org" rel="noopener" data-aux>ctftime</a>
+  </nav>
+  <button class="theme-toggle" type="button" data-theme-toggle aria-live="off">dark</button>
+</header>

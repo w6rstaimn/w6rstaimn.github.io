@@ -1,62 +1,15 @@
 import { defineConfig } from 'astro/config'
-
-import mdx from '@astrojs/mdx'
-import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
-import icon from 'astro-icon'
 
-import expressiveCode from 'astro-expressive-code'
-import { rehypeHeadingIds } from '@astrojs/markdown-remark'
-import rehypeExternalLinks from 'rehype-external-links'
-import rehypeKatex from 'rehype-katex'
-import rehypePrettyCode from 'rehype-pretty-code'
-import remarkEmoji from 'remark-emoji'
-import remarkMath from 'remark-math'
-import rehypeDocument from 'rehype-document'
-
-import tailwindcss from '@tailwindcss/vite'
-
-import svelte from '@astrojs/svelte';
-
+// User site repo (w6rstaimn.github.io) → served from the domain root.
 export default defineConfig({
-  site: 'https://w6rstaimn.github.io/',
-  integrations: [expressiveCode(), mdx(), react(), sitemap(), icon(), svelte()],
-  vite: {
-    plugins: [tailwindcss()],
-  },
-  server: {
-    port: 1234,
-    host: true,
-  },
-  devToolbar: {
-    enabled: false,
-  },
+  site: 'https://w6rstaimn.github.io',
+  base: '/',
+  integrations: [sitemap()],
+  server: { port: 4321, host: true },
+  devToolbar: { enabled: false },
   markdown: {
+    // highlight manually with the .code markup so the paper theme stays intact
     syntaxHighlight: false,
-    rehypePlugins: [
-      [
-        rehypeDocument,
-        {
-          css: 'https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css',
-        },
-      ],
-      [
-        rehypeExternalLinks,
-        {
-          target: '_blank',
-          rel: ['nofollow', 'noreferrer', 'noopener'],
-        },
-      ],
-      rehypeHeadingIds,
-      rehypeKatex,
-      [
-        rehypePrettyCode,
-        {
-          theme: 'vitesse-dark',
-        },
-      ],
-    ],
-    remarkPlugins: [remarkMath, remarkEmoji],
   },
-
 })

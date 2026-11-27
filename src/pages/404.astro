@@ -1,29 +1,20 @@
 ---
-import Breadcrumbs from '@/components/Breadcrumbs.astro'
-import Link from '@/components/Link.astro'
-import PageHead from '@/components/PageHead.astro'
-import { buttonVariants } from '@/components/ui/button'
-import Layout from '@/layouts/Layout.astro'
-import { cn } from '@/lib/utils'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { href } from '@/lib/url'
 ---
 
-<Layout class="max-w-3xl">
-  <PageHead slot="head" title="404" />
-  <Breadcrumbs items={[{ label: '???', icon: 'lucide:circle-help' }]} />
-
-  <section
-    class="flex flex-col items-center justify-center gap-y-4 text-center"
-  >
-    <div class="max-w-md">
-      <h1 class="mb-4 text-3xl font-medium">404: Page not found</h1>
-      <p class="prose">Oops! The page you're looking for doesn't exist.</p>
+<BaseLayout title="404" description="That page is not in the log.">
+  <section class="win" style="margin-top:26px">
+    <div class="win-bar">
+      <span class="seal seal-sm" aria-hidden="true">迷</span>
+      <span class="path">cat: no such file</span>
     </div>
-    <Link
-      href="/"
-      class={cn(buttonVariants({ variant: 'outline' }), 'flex gap-x-1.5 group')}
-    >
-      <span class="transition-transform group-hover:-translate-x-1">&larr;</span
-      > Go to home page
-    </Link>
+    <div class="win-body">
+      <p class="boot dim">$ ls ./journey/</p>
+      <p><span class="red">[ err ]</span> nothing here — the note may have been renamed.</p>
+      <p style="margin-top:18px">
+        <a class="btn btn-primary" href={href('/')}>← all notes</a>
+      </p>
+    </div>
   </section>
-</Layout>
+</BaseLayout>

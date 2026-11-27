@@ -1,131 +1,195 @@
 ---
-import Link from '@/components/Link.astro'
-import PageHead from '@/components/PageHead.astro'
-import { SITE, SOCIAL_LINKS } from '@/consts'
-import Layout from '@/layouts/Layout.astro'
-import { getAllPosts, parseAuthors, getCombinedReadingTime } from '@/lib/data-utils'
-import { formatDate } from '@/lib/utils'
-import { Icon } from 'astro-icon/components'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { getAllLogs, flagCount, shortDate, isoDate, monthDay } from '@/lib/log'
+import { href } from '@/lib/url'
 
-const posts = await getAllPosts().then((posts) => posts.slice(0, 3))
+const logs = await getAllLogs()
 
-const postsWithMetadata = await Promise.all(
-  posts.map(async (post) => {
-    const authors = await parseAuthors(post.data.authors)
-    const readingTime = await getCombinedReadingTime(post.id)
-    return { ...post, authors, readingTime }
-  })
-)
+// One row component would be overkill for a single call site; the marker
+// classes are the same ones style.css already styles.
+const total = logs.length
+const cats = ['all', 'pwn', 'web', 'rev', 'crypto']
 ---
 
-<Layout class="px-4 pt-2 pb-8 sm:pt-4 sm:pb-16 max-w-2xl mx-auto">
-  <PageHead slot="head" title="Home" />
-  
-  <section class="space-y-10">
-    <!-- Hero / Bio Section -->
-    <div class="border border-border p-5 sm:p-6 space-y-6 bg-muted/20">
-      <div class="space-y-3">
-        <div class="flex flex-col gap-0.5">
-          <div class="flex items-center gap-1 text-foreground/80">
-             <span class="text-[10px] font-bold tracking-tight">••••</span>
-          </div>
-          <h1 class="text-xl font-mono">
-            /{SITE.title}/ • <span class="text-muted-foreground italic text-lg whitespace-nowrap">noun</span>
-          </h1>
+<BaseLayout
+  title="Field notes"
+  description="A working log of CTF challenges I have solved: pwn, web, reversing, crypto. Notes, dead ends, and the exploit that finally worked."
+  current="log"
+>
+  <h1 class="visually-hidden">Field notes from a CTF journey</h1>
+
+  <div class="hero">
+    <section class="win" aria-labelledby="hero-title">
+      <div class="win-bar">
+        <span class="seal seal-sm" aria-hidden="true">首</span>
+        <span class="path">~/log — index</span>
+      </div>
+      <div class="win-body">
+        <div class="boot">
+          <p class="dim">$ tail -f ./journey.log</p>
+          <p><span class="ok">[ ok ]</span> 41 events logged · 9 competitions · 128 flags</p>
         </div>
-        
-        <div class="prose prose-neutral dark:prose-invert font-mono text-[13px] leading-relaxed text-muted-foreground max-w-none">
+
+        <div class="wordmark" id="hero-title">
+          Field notes<span class="zh">解題記</span><span class="caret" aria-hidden="true"></span>
+        </div>
+        <p class="tagline">a working log of challenges solved, and the ones that humbled me</p>
+
+        <p class="intro">
+          I keep a note for every flag I capture, mostly so future me can remember why an
+          offset was 40 and not 32. These are cleaned-up versions of those notes: the
+          reasoning, the failed attempts I bothered to write down, and the script that
+          finally worked. Unpolished in places. Correct where it matters.
+        </p>
+
+        <div class="actions">
+          <a class="btn btn-primary" href={href(`/log/${logs[0]?.id ?? ''}/`)}>cat latest writeup</a>
+          <a class="btn" href="#log">ls log/</a>
+        </div>
+
+        <svg
+          class="ridge"
+          viewBox="0 0 640 92"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+        >
+          <path
+            d="M0 74 L44 62 L78 68 L120 40 L152 50 L196 24 L232 44 L268 34 L310 56 L348 46 L392 66 L430 54 L470 70 L512 58 L556 72 L598 64 L640 76"
+            stroke-width="1.25"></path>
+          <path
+            d="M0 86 L60 76 L104 82 L150 62 L188 72 L232 52 L276 66 L318 74 L360 62 L404 80 L448 70 L492 84 L540 74 L586 84 L640 78"
+            stroke-width="1"
+            stroke-dasharray="3 4"
+            opacity=".7"></path>
+          <path
+            d="M196 24 L186 38 L206 38 Z M120 40 L110 52 L130 52 Z"
+            fill="currentColor"
+            stroke="none"
+            opacity=".45"></path>
+        </svg>
+      </div>
+    </section>
+
+    <aside class="board" aria-label="At a glance">
+      <section class="win" aria-labelledby="status-title">
+        <div class="win-bar"><span class="path" id="status-title">status --verbose</span></div>
+        <div class="win-body">
+          <div class="stage">
+            <div class="stage-row">
+              <span class="zh">現在</span><span class="dots"></span>
+              <span class="val">preparing pwn.college</span>
+            </div>
+            <div class="stage-row">
+              <span class="zh">次</span><span class="dots"></span>
+              <span class="val">LakeCTF finals</span>
+            </div>
+            <div class="stage-row">
+              <span class="zh">目標</span><span class="dots"></span>
+              <span class="val">first blood, pwn</span>
+            </div>
+          </div>
+          <div class="score">
+            <div><b>128</b><span>flags</span></div>
+            <div><b>9</b><span>events</span></div>
+            <div><b>{total}</b><span>notes</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="win" aria-labelledby="recent-title">
+        <div class="win-bar"><span class="path" id="recent-title">ls -t log/ | head -4</span></div>
+        <div class="win-body">
+          <ul class="note-list">
+            {logs.slice(0, 4).map((post) => (
+              <li>
+                <time datetime={isoDate(post.data.date)}>{monthDay(post.data.date)}</time>
+                <a href={href(`/log/${post.id}/`)}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="win log" id="log" aria-labelledby="log-title">
+    <div class="log-head">
+      <span class="seal seal-sm" aria-hidden="true">錄</span>
+      <span id="log-title">ls log/ -l</span>
+      <div class="tags" role="group" aria-label="Filter by category">
+        {cats.map((c) => (
+          <button class="tag" type="button" data-filter={c} aria-pressed={c === 'all' ? 'true' : 'false'}>
+            {c}
+          </button>
+        ))}
+      </div>
+      <span class="count" data-count aria-live="polite">{total} entries</span>
+    </div>
+
+    <div class="rows" data-rows>
+      {logs.map((post) => {
+        const f = flagCount(post.data.flags)
+        return (
+          <a class="row" href={href(`/log/${post.id}/`)} data-cat={post.data.category}>
+            <span class="date">{shortDate(post.data.date)}</span>
+            <span class="title">
+              {post.data.title}
+              <span class="sub">{post.data.summary}</span>
+            </span>
+            <span class={`cat cat-${post.data.category}`}>{post.data.category}</span>
+            <span class="dots" aria-label={`${f.on} of ${f.total} flags`}>
+              {Array.from({ length: f.on }).map(() => '●')}
+              <span class="off">{Array.from({ length: Math.max(0, f.total - f.on) }).map(() => '●')}</span>
+            </span>
+          </a>
+        )
+      })}
+    </div>
+  </section>
+
+  <div class="split" id="about">
+    <section class="win" aria-labelledby="about-title">
+      <div class="win-bar">
+        <span class="seal seal-sm" aria-hidden="true">我</span>
+        <span class="path" id="about-title">whoami</span>
+      </div>
+      <div class="win-body">
+        <div class="prose-sm">
           <p>
-            <span class="text-foreground/80">{SITE.title} (pronounced "worst")</span> — {SITE.description}. Blog for sharing binary exploitation knowledge.
+            I play CTFs as <strong>w6rst</strong>, mostly pwn and whatever web challenge has
+            a parser I can break. By day I read binaries and write the note afterwards,
+            because the note is where the understanding actually happens.
+          </p>
+          <p>
+            These writeups are for people who are one step behind me, not three. That means
+            the mistakes stay in. If a section reads like a tutorial, it is because I needed
+            a tutorial at that point too.
+          </p>
+          <p>
+            Corrections welcome — the fastest way is to open an issue on the repo behind
+            this page.
           </p>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Latest Posts Section -->
-    <div class="space-y-6">
-      <h2 class="text-xl font-bold text-foreground">Latest posts</h2>
-      
-      <div class="space-y-5">
-        {postsWithMetadata.map(post => (
-          <div class="border border-border p-4 hover:border-foreground/30 transition-colors bg-muted/5">
-            <div class="flex flex-col sm:flex-row gap-4">
-              {post.data.imageWithoutText && (
-                <div class="w-full sm:w-1/4 shrink-0">
-                  <Link href={`/blog/${post.id}`} class="block aspect-video overflow-hidden border border-border">
-                    <img 
-                      src={post.data.imageWithoutText.src} 
-                      alt={post.data.title} 
-                      class="size-full object-cover transition-transform group-hover:scale-105"
-                    />
-                  </Link>
-                </div>
-              )}
-              <div class="flex-1 space-y-3">
-                <Link href={`/blog/${post.id}`} class="group space-y-1 block">
-                  <h3 class="text-lg font-extrabold group-hover:text-primary transition-colors leading-tight">
-                    {post.data.title}
-                  </h3>
-                  <p class="text-[13px] text-muted-foreground leading-snug line-clamp-2">
-                    {post.data.description}
-                  </p>
-                </Link>
-
-                <div class="flex flex-wrap items-center gap-y-2 gap-x-4 text-[11px] text-muted-foreground pt-1">
-                   <!-- Authors -->
-                   <div class="flex items-center gap-2">
-                     <div class="flex -space-x-1.5">
-                       {post.authors.map(author => (
-                         <img 
-                           src={author.avatar} 
-                           alt={author.name} 
-                           class="size-5 rounded-full border border-background bg-muted"
-                         />
-                       ))}
-                     </div>
-                     <span>{post.authors.map(a => a.name).join(', ')}</span>
-                   </div>
-
-                   <!-- Date -->
-                   <div class="flex items-center gap-1">
-                     <span>{formatDate(post.data.date)}</span>
-                   </div>
-
-                   <!-- Reading Time -->
-                   <div class="flex items-center gap-1">
-                     <span>{post.readingTime}</span>
-                   </div>
-                </div>
-
-                <!-- Tags -->
-                {post.data.tags && (
-                  <div class="flex flex-wrap gap-1.5 pt-1">
-                    {post.data.tags.map(tag => (
-                      <Link 
-                        href={`/blog/tag/${tag}`}
-                        class="border border-border px-1.5 py-0.5 rounded-sm hover:border-foreground/30 hover:text-foreground transition-all text-[9.5px] font-mono flex items-center gap-0.5 text-muted-foreground"
-                      >
-                        <span class="opacity-70">#</span>
-                        {tag}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
+    <section class="win" aria-labelledby="kit-title">
+      <div class="win-bar"><span class="path" id="kit-title">cat kit.txt</span></div>
+      <div class="win-body">
+        <dl class="facts">
+          <div><dt>editor</dt><dd>nvim, too many plugins</dd></div>
+          <div><dt>pwn</dt><dd>pwntools, gdb + pwndbg</dd></div>
+          <div><dt>rev</dt><dd>ghidra, r2 when impatient</dd></div>
+          <div><dt>web</dt><dd>burp, curl, and the spec</dd></div>
+          <div><dt>notes</dt><dd>one file per flag, plain text</dd></div>
+        </dl>
       </div>
+    </section>
+  </div>
+</BaseLayout>
 
-      <div class="flex justify-center pt-4">
-        <Link 
-          href="/blog" 
-          class="text-xs font-medium hover:text-foreground transition-colors flex items-center gap-1.5 text-muted-foreground underline underline-offset-4"
-        >
-          See all posts
-          <Icon name="lucide:move-right" class="size-3.5" />
-        </Link>
-      </div>
-    </div>
-  </section>
-</Layout>
+<script>
+  import '@/scripts/main.js'
+</script>
