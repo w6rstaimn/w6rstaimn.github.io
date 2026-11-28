@@ -2,6 +2,7 @@
 import '@/styles/style.css'
 import TopBar from '@/components/TopBar.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
+import { href } from '@/lib/url'
 
 interface Props {
   title: string
@@ -11,7 +12,7 @@ interface Props {
 }
 
 const { title, description, current, progress = false } = Astro.props
-const fullTitle = title === 'Field notes' ? title : `${title} — Field notes`
+const fullTitle = title === 'w6rst' ? title : `${title} — w6rst`
 ---
 
 <!doctype html>
@@ -21,6 +22,10 @@ const fullTitle = title === 'Field notes' ? title : `${title} — Field notes`
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#0B0B0B" />
+    <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
+    <link rel="icon" href={href('/favicon.ico')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
