@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
 
-// User site repo (w6rstaimn.github.io) → served from the domain root.
+// Custom domain w6rst.me, served at the root of the domain.
 export default defineConfig({
-  site: 'https://w6rstaimn.github.io',
+  site: 'https://w6rst.me',
   base: '/',
   integrations: [sitemap()],
   server: { port: 4321, host: true },

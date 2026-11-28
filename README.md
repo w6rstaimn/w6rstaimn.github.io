@@ -45,11 +45,12 @@ want visual whitespace instead; it renders as nothing and keeps the block intact
 Pushed to `main` → GitHub Actions builds and publishes to GitHub Pages
 (`.github/workflows/deploy.yml`).
 
-`astro.config.ts` pins the user-site repo:
+`astro.config.ts` pins the custom domain:
 
 ```ts
-site: 'https://w6rstaimn.github.io'
+site: 'https://w6rst.me'
 base: '/'
 ```
 
-So the site is served from the domain root, not a `/repo` subpath.
+`public/CNAME` holds `w6rst.me`, so GitHub Pages keeps the custom domain bound
+across deployments.
