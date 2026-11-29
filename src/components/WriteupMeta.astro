@@ -1,0 +1,122 @@
+---
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  post: CollectionEntry<'log'>
+}
+
+const { post } = Astro.props
+const d = post.data
+
+// Only rows with a real value are rendered; nothing is filled in.
+const info: Array<{ k: string; v: string }> = [
+  { k: 'challenge', v: d.title },
+  { k: 'ctf', v: d.event },
+  { k: 'category', v: d.category },
+]
+if (d.solver) info.push({ k: 'solver', v: d.solver })
+if (d.points !== undefined) info.push({ k: 'points', v: String(d.points) })
+if (d.authors?.length) info.push({ k: 'authors', v: d.authors.join(', ') })
+
+const files = d.files?.filter(Boolean) ?? []
+const connection = d.connection?.trim()
+
+const c = d.checksec
+const checks: Array<{ k: string; v: string; tone: 'good' | 'partial' | 'bad' | 'info' }> = []
+if (c?.relro) {
+  checks.push({
+    k: 'RELRO',
+    v: c.relro,
+    tone: c.relro === 'Full' ? 'good' : c.relro === 'Partial' ? 'partial' : 'bad',
+  })
+}
+if (typeof c?.canary === 'boolean') {
+  checks.push({ k: 'canary', v: c.canary ? 'found' : 'none', tone: c.canary ? 'good' : 'bad' })
+}
+if (typeof c?.nx === 'boolean') {
+  checks.push({ k: 'NX', v: c.nx ? 'enabled' : 'disabled', tone: c.nx ? 'good' : 'bad' })
+}
+if (typeof c?.pie === 'boolean') {
+  checks.push({ k: 'PIE', v: c.pie ? 'enabled' : 'no PIE', tone: c.pie ? 'good' : 'bad' })
+}
+if (c?.rpath) {
+  checks.push({ k: 'RPATH', v: c.rpath, tone: c.rpath === 'none' ? 'info' : 'bad' })
+}
+if (c?.runpath) {
+  checks.push({ k: 'RUNPATH', v: c.runpath, tone: c.runpath === 'none' ? 'info' : 'bad' })
+}
+if (typeof c?.fortify === 'boolean') {
+  checks.push({
+    k: 'FORTIFY',
+    v: c.fortify ? 'enabled' : 'disabled',
+    tone: c.fortify ? 'good' : 'bad',
+  })
+}
+
+const hasChecks = checks.length > 0
+
+// The card only exists for posts that actually carry challenge metadata.
+// Title/event/category alone would just repeat the header, so they do not
+// opt a post in on their own.
+const hasMeta =
+  Boolean(d.solver) ||
+  d.points !== undefined ||
+  Boolean(d.authors?.length) ||
+  files.length > 0 ||
+  Boolean(connection) ||
+  hasChecks
+---
+
+{hasMeta ? (
+  <div class:list={['writeup-meta', { single: !hasChecks }]}>
+    <section class="win" aria-labelledby="meta-challenge">
+      <div class="win-bar">
+        <span class="seal seal-sm" aria-hidden="true">題</span>
+        <span class="path" id="meta-challenge">challenge</span>
+      </div>
+      <div class="win-body meta-body">
+        <dl class="kv">
+          {info.map((row) => (
+            <div>
+              <dt>{row.k}</dt>
+              <dd>{row.v}</dd>
+            </div>
+          ))}
+          {files.length > 0 && (
+            <div>
+              <dt>files</dt>
+              <dd class="chips">
+                {files.map((f) => <code>{f}</code>)}
+              </dd>
+            </div>
+          )}
+          {connection && (
+            <div>
+              <dt>remote</dt>
+              <dd class="chips"><code>{connection}</code></dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </section>
+
+    {hasChecks && (
+      <section class="win" aria-labelledby="meta-checksec">
+        <div class="win-bar">
+          <span class="seal seal-sm" aria-hidden="true">檢</span>
+          <span class="path" id="meta-checksec">checksec</span>
+        </div>
+        <div class="win-body meta-body">
+          <dl class="kv">
+            {checks.map((row) => (
+              <div>
+                <dt>{row.k}</dt>
+                <dd data-v={row.tone}>{row.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )}
+  </div>
+) : null}

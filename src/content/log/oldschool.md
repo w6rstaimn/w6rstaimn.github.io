@@ -8,29 +8,25 @@ standfirst: >-
   overflow, it is the epilogue that restores esp from ecx.
 summary: RE:UN10N CTF 2025 · stack pivot through ecx, no canary to stop us
 flags: 1 of 1
+solver: w6rst
+files:
+  - main
+  - main.c
+  - Dockerfile
+checksec:
+  relro: Partial
+  canary: false
+  nx: true
+  pie: false
+  rpath: none
+  runpath: none
+  fortify: false
 ---
 
 A 32-bit binary with two `gets` calls and two `printf(input)` calls. The obvious
 paths are a plain ret2win and a format string write, but the ret2win does not work
 as-is: there is a stack realignment in the epilogue that you have to cooperate with.
 Once you see it, the whole challenge is six lines.
-
-<div class="table-wrap">
-<table class="data">
-  <caption>checksec ./main</caption>
-  <thead>
-    <tr><th>property</th><th>value</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>arch</td><td data-v="info">i386-32-little</td></tr>
-    <tr><td>RELRO</td><td data-v="partial">Partial</td></tr>
-    <tr><td>canary</td><td data-v="bad">none</td></tr>
-    <tr><td>NX</td><td data-v="good">enabled</td></tr>
-    <tr><td>PIE</td><td data-v="bad">no (base 0x8048000)</td></tr>
-    <tr><td>stripped</td><td data-v="bad">no</td></tr>
-  </tbody>
-</table>
-</div>
 
 NX rules out shellcode on the stack. No PIE means `win` is a fixed address, and no
 canary means the return path is reachable from a buffer overflow. So the target is

@@ -1,5 +1,5 @@
 ---
-title: Lame Notetaker 2
+title: lame notetaker 2
 date: 2026-11-28
 category: pwn
 event: IBOH CTF 2025
@@ -8,6 +8,20 @@ standfirst: >-
   glibc's own sysmalloc failure path into the free the exploit needs.
 summary: IBOH CTF 2025 · sysmalloc free, tcache poison, House of Apple 2
 flags: 1 of 1
+solver: w6rst
+files:
+  - notetaker
+  - libc.so.6
+  - ld-linux-x86-64.so.2
+  - Dockerfile
+checksec:
+  relro: Full
+  canary: true
+  nx: true
+  pie: true
+  rpath: none
+  runpath: none
+  fortify: false
 ---
 
 Create, read, edit. No delete, no `free`, no format string, no stack buffer. The
@@ -18,25 +32,6 @@ qword of data.
 That is a small primitive, but it is aimed at the one field that matters: if the
 next chunk is the top, I can lie about how much heap is left, and glibc will do
 the freeing for me when the lie fails an allocation.
-
-## checksec
-
-<div class="table-wrap">
-<table class="data">
-  <caption>checksec ./notetaker</caption>
-  <thead>
-    <tr><th>property</th><th>value</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>arch</td><td data-v="info">amd64-64-little</td></tr>
-    <tr><td>RELRO</td><td data-v="good">Full</td></tr>
-    <tr><td>canary</td><td data-v="good">found</td></tr>
-    <tr><td>NX</td><td data-v="good">enabled</td></tr>
-    <tr><td>PIE</td><td data-v="good">enabled</td></tr>
-    <tr><td>stripped</td><td data-v="info">no</td></tr>
-  </tbody>
-</table>
-</div>
 
 Every memory protection is on, and none of them is in the way: the corruption is
 on the heap, there is no code address to hard-code, and the payload never runs as

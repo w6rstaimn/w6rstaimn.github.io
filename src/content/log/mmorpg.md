@@ -8,30 +8,23 @@ standfirst: >-
   signedness mismatch in the shop and the exploit is three donations.
 summary: RE:UN10N CTF 2025 · integer underflow, no memory corruption at all
 flags: 1 of 1
+solver: w6rst
+files:
+  - mmorpg
+checksec:
+  relro: Full
+  canary: true
+  nx: true
+  pie: true
+  rpath: none
+  runpath: none
+  fortify: false
 ---
 
 This is the one challenge in the set with full hardening turned on. It also never
 touches the return address. The whole exploit is arithmetic on a coin counter,
 which is a nice reminder that `checksec` describes the *memory* protections and
 says nothing about whether the program's logic holds up.
-
-<div class="table-wrap">
-<table class="data">
-  <caption>checksec ./mmorpg</caption>
-  <thead>
-    <tr><th>property</th><th>value</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>arch</td><td data-v="info">amd64-64-little</td></tr>
-    <tr><td>RELRO</td><td data-v="good">Full</td></tr>
-    <tr><td>canary</td><td data-v="good">found</td></tr>
-    <tr><td>NX</td><td data-v="good">enabled</td></tr>
-    <tr><td>PIE</td><td data-v="good">enabled</td></tr>
-    <tr><td>SHSTK</td><td data-v="info">enabled</td></tr>
-    <tr><td>IBT</td><td data-v="info">enabled</td></tr>
-  </tbody>
-</table>
-</div>
 
 Full RELRO, canary, PIE, plus CET shadow stack and IBT. A stack overflow here goes
 nowhere. Fortunately there is no stack overflow.

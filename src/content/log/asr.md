@@ -8,29 +8,23 @@ standfirst: >-
   gadget that turns `esp` into a valid shellcode address.
 summary: RE:UN10N CTF 2025 · exec-stack shellcode, no leak needed
 flags: 1 of 1
+solver: w6rst
+files:
+  - asr-dist.zip
+checksec:
+  relro: Partial
+  canary: false
+  nx: false
+  pie: false
+  rpath: none
+  runpath: none
+  fortify: false
 ---
 
 The same challenge as a plain shellcode runner, except the input arrives as a
 hex string through a Flask form and gets passed as `argv[1]`. That constraint does
 more work than it looks: `argv` is a C string, so a null byte truncates the
 payload before the binary ever runs.
-
-<div class="table-wrap">
-<table class="data">
-  <caption>checksec ./chall</caption>
-  <thead>
-    <tr><th>property</th><th>value</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>arch</td><td data-v="info">i386-32-little</td></tr>
-    <tr><td>RELRO</td><td data-v="partial">Partial</td></tr>
-    <tr><td>canary</td><td data-v="bad">none</td></tr>
-    <tr><td>NX</td><td data-v="bad">GNU_STACK missing — stack executable</td></tr>
-    <tr><td>PIE</td><td data-v="bad">no (base 0x8048000)</td></tr>
-    <tr><td>segments</td><td data-v="bad">has RWX</td></tr>
-  </tbody>
-</table>
-</div>
 
 Executable stack, no canary, no PIE. Shellcode on the stack is the intended path,
 and the only unknown is where the stack is.

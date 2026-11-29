@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
+import WriteupMeta from '@/components/WriteupMeta.astro'
 import { getAllLogs } from '@/lib/log'
 import { href } from '@/lib/url'
 import { render } from 'astro:content'
@@ -45,6 +46,8 @@ const sections = headings.filter((h) => h.depth === 2)
         <h1>{post.data.title}</h1>
         <p class="standfirst">{post.data.standfirst}</p>
       </header>
+
+      <WriteupMeta post={post} />
 
       <Content />
 
