@@ -30,6 +30,26 @@ export interface Competition {
 // Newest first, same ordering as the log.
 export const ctfs: Competition[] = [
   {
+    name: 'N0v4CTF 2026',
+    categories: [
+      {
+        category: 'pwn',
+        challenges: [
+          { slug: 'eazy-eazy-eazy-men' },
+          { slug: 'echo-chamber' },
+          { slug: 'gate-gate-gate' },
+          { slug: 'mini-vm' },
+          { slug: 'no-love' },
+          { slug: 'no-win' },
+          { slug: 'byoc' },
+          { slug: 'logbook' },
+          { slug: 'note-manager' },
+          { slug: 'portal-gate' },
+        ],
+      },
+    ],
+  },
+  {
     name: 'IBOH CTF 2025',
     categories: [
       {

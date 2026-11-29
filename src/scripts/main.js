@@ -19,20 +19,28 @@
     paint();
   });
 
-  // Category filter
-  const rows = [...document.querySelectorAll("[data-cat]")];
+  // Category filter. With data-limit, each view keeps only the newest N rows,
+  // so the home page stays a preview and /ctf shows the archive.
+  const wrap = document.querySelector("[data-rows]");
+  const rows = wrap ? [...wrap.querySelectorAll("[data-cat]")] : [];
   const count = document.querySelector("[data-count]");
+  const limit = Number(wrap?.dataset.limit || 0);
   document.querySelectorAll("[data-filter]").forEach(btn => {
     btn.addEventListener("click", () => {
       const f = btn.dataset.filter;
       document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      const matching = rows.filter(r => f === "all" || r.dataset.cat === f);
       let shown = 0;
       rows.forEach(r => {
-        const hit = f === "all" || r.dataset.cat === f;
+        const hit = (f === "all" || r.dataset.cat === f) && (!limit || shown < limit);
         r.hidden = !hit;
         if (hit) shown++;
       });
-      if (count) count.textContent = `${shown} entr${shown === 1 ? "y" : "ies"}`;
+      if (count) {
+        count.textContent = limit
+          ? `${shown} of ${matching.length}`
+          : `${matching.length} entr${matching.length === 1 ? "y" : "ies"}`;
+      }
     });
   });
 

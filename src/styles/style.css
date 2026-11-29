@@ -393,6 +393,22 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
 }
 .log-head .count { margin-left: auto; font-variant-numeric: tabular-nums; }
 
+/* the preview's "More" row, same rhythm as the log rows */
+.log-more {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  font-size: 13px;
+  transition: background-color .15s;
+}
+.log-more:hover { background: var(--sunk); }
+.log-more:hover > span:first-child { color: var(--cin-text); }
+.log-more .n { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.log-more .arr { display: inline-block; transition: transform .15s var(--ease); }
+.log-more:hover .arr { transform: translateX(2px); }
+
 .tags { display: flex; gap: 6px; flex-wrap: wrap; }
 
 .tag {
@@ -708,7 +724,8 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
 /* wide tables scroll inside their own box instead of widening the page */
 .table-wrap { overflow-x: auto; }
 
-.data {
+.data,
+.article-body table {
   width: 100%;
   border-collapse: collapse;
   margin: 0 0 24px;
@@ -720,14 +737,17 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
   color: var(--ink-2);
   padding-bottom: 6px;
 }
-.data th, .data td {
+.data th, .data td,
+.article-body th, .article-body td {
   text-align: left;
   padding: 7px 10px;
   border-bottom: 1px dashed var(--hair);
   font-weight: 400;
 }
-.data th { color: var(--ink-2); font-size: 12px; }
-.data td { font-variant-numeric: tabular-nums; }
+.data th,
+.article-body th { color: var(--ink-2); font-size: 12px; }
+.data td,
+.article-body td { font-variant-numeric: tabular-nums; }
 
 /* the spine: article outline, read as seals in a margin */
 .spine {
@@ -829,6 +849,7 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
   .log-head .tags { flex-basis: 100%; padding-top: 10px; border-top: 1px dashed var(--hair); }
   .article-body > p, .article-body > ul, .article-body > ol { font-size: 16px; }
   .article-body h2 { margin-top: 34px; }
+  .article-body table { display: block; overflow-x: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

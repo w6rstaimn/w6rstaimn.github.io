@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import { getAllLogs, flagCount, shortDate, isoDate, monthDay } from '@/lib/log'
+import LogList from '@/components/LogList.astro'
+import { getAllLogs, isoDate, monthDay } from '@/lib/log'
 import { href } from '@/lib/url'
 
 const logs = await getAllLogs()
@@ -8,7 +9,6 @@ const logs = await getAllLogs()
 // One row component would be overkill for a single call site; the marker
 // classes are the same ones style.css already styles.
 const total = logs.length
-const cats = ['all', 'pwn', 'web', 'rev', 'crypto']
 ---
 
 <BaseLayout
@@ -114,40 +114,7 @@ const cats = ['all', 'pwn', 'web', 'rev', 'crypto']
     </aside>
   </div>
 
-  <section class="win log" id="log" aria-labelledby="log-title">
-    <div class="log-head">
-      <span class="seal seal-sm" aria-hidden="true">錄</span>
-      <span id="log-title">ls log/ -l</span>
-      <div class="tags" role="group" aria-label="Filter by category">
-        {cats.map((c) => (
-          <button class="tag" type="button" data-filter={c} aria-pressed={c === 'all' ? 'true' : 'false'}>
-            {c}
-          </button>
-        ))}
-      </div>
-      <span class="count" data-count aria-live="polite">{total} entries</span>
-    </div>
-
-    <div class="rows" data-rows>
-      {logs.map((post) => {
-        const f = flagCount(post.data.flags)
-        return (
-          <a class="row" href={href(`/log/${post.id}/`)} data-cat={post.data.category}>
-            <span class="date">{shortDate(post.data.date)}</span>
-            <span class="title">
-              {post.data.title}
-              <span class="sub">{post.data.summary}</span>
-            </span>
-            <span class={`cat cat-${post.data.category}`}>{post.data.category}</span>
-            <span class="dots" aria-label={`${f.on} of ${f.total} flags`}>
-              {Array.from({ length: f.on }).map(() => '●')}
-              <span class="off">{Array.from({ length: Math.max(0, f.total - f.on) }).map(() => '●')}</span>
-            </span>
-          </a>
-        )
-      })}
-    </div>
-  </section>
+  <LogList limit={4} moreHref={href('/ctfs/')} anchorId="log" />
 
   <div class="split" id="about">
     <section class="win" aria-labelledby="about-title">
