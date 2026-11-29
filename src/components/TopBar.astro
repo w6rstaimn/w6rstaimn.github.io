@@ -3,7 +3,7 @@ import { getAllLogs } from '@/lib/log'
 import { href } from '@/lib/url'
 
 interface Props {
-  current?: 'log' | 'writeup'
+  current?: 'log' | 'writeup' | 'ctfs'
 }
 
 const { current } = Astro.props
@@ -21,10 +21,11 @@ const latestHref = latest ? href(`/log/${latest.id}/`) : href('/')
   </a>
   <nav class="nav" aria-label="Main">
     <a href={href('/')} aria-current={current === 'log' ? 'page' : undefined}>./log</a>
+    <a href={href('/ctfs/')} aria-current={current === 'ctfs' ? 'page' : undefined}>./ctfs</a>
     <a href={latestHref} aria-current={current === 'writeup' ? 'page' : undefined}
       >cat latest</a
     >
-    <a href={`${href('/')}#about`}>whoami</a>
+    <a href={`${href('/')}#about`} data-aux>whoami</a>
     <a href="https://ctftime.org" rel="noopener" data-aux>ctftime</a>
   </nav>
   <button class="theme-toggle" type="button" data-theme-toggle aria-live="off">dark</button>
