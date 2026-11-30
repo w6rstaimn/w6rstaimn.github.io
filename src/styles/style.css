@@ -236,21 +236,16 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
 
 .wordmark {
   margin: 26px 0 4px;
-  font-family: var(--f-serif);
+  font-family: "Zhi Mang Xing", var(--f-serif);
   font-size: clamp(44px, 7.2vw, 78px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: .98;
   letter-spacing: -.015em;
+  color: var(--cin-text);
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0 14px;
-}
-.wordmark .zh {
-  font-size: .46em;
-  color: var(--cin-text);
-  letter-spacing: .1em;
-  white-space: nowrap;
 }
 .caret {
   display: inline-block;
@@ -271,11 +266,15 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
 }
 
 .intro {
-  font-family: var(--f-serif);
-  font-size: 16.5px;
+  font-family: var(--f-mono);
+  font-size: 14px;
   line-height: 1.85;
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  hyphens: auto;
   margin: 22px 0 0;
-  max-width: 62ch;
+  max-width: none;
   color: var(--ink);
 }
 .intro a {
@@ -513,11 +512,15 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
 }
 
 .prose-sm {
-  font-family: var(--f-serif);
-  font-size: 15.5px;
+  font-family: var(--f-mono);
+  font-size: 14px;
   line-height: 1.8;
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  hyphens: auto;
   margin: 0 0 0;
-  max-width: 62ch;
+  max-width: none;
 }
 .prose-sm p { margin: 0 0 12px; }
 .prose-sm p:last-child { margin-bottom: 0; }
@@ -847,6 +850,8 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 16px; }
   .row .date { order: 2; }
   .log-head .tags { flex-basis: 100%; padding-top: 10px; border-top: 1px dashed var(--hair); }
+  /* ~37 chars per line is too few to justify without 2-3x word gaps */
+  .intro, .prose-sm { text-align: left; }
   .article-body > p, .article-body > ul, .article-body > ol { font-size: 16px; }
   .article-body h2 { margin-top: 34px; }
   .article-body table { display: block; overflow-x: auto; }
