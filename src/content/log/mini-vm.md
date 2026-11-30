@@ -33,6 +33,7 @@ The binary is a small non-PIE ELF. `main` prints a banner, then:
 401818  mov [0x405324], eax                ; program length
 4018a5  call run()</code></pre>
 </div>
+
 Relevant globals:
 
 <div class="code">
@@ -46,6 +47,7 @@ Relevant globals:
 0x404110  dlsym("exit")
 0x404118  0</code></pre>
 </div>
+
 `init()` populates the three function pointers with `dlsym(RTLD_DEFAULT, name)`.
 
 `run()` dispatches on one byte through a jump table at `0x402084` (13 entries):
@@ -89,6 +91,7 @@ PUSH64 0x404324+64      ; pointer to "cat /flag.txt" inside the program buffer
 CALL 24                 ; stack[24+16] = stack[40] -&gt; system(str)
 HALT</code></pre>
 </div>
+
 The command string sits at a known offset in the program buffer (non-PIE, `0x404324`), and the code halts before the PC reaches it.
 
 Final detail: the service keeps the flag at `/flag.txt`, not in the working directory — `ls -la /` showed `flag.txt` at the root, which is why `cat flag.txt` alone printed nothing during enumeration.

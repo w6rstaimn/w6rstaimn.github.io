@@ -35,6 +35,7 @@ The binary is `EXEC` (no PIE), statically linked, NX enabled, partial RELRO. The
     <span class="k">return</span> <span class="n">0</span>;
 }</code></pre>
 </div>
+
 The disassembly of the epilogue is the key:
 
 <div class="code">
@@ -46,6 +47,7 @@ The disassembly of the epilogue is the key:
 40196d  leave
 40196e  ret</code></pre>
 </div>
+
 There is **no** `mov rax, fs:0x28` / `xor` / `__stack_chk_fail` sequence. `checksec` reports "Canary: True" only because the statically linked libc contains those symbols and strings; the detection is a heuristic, and the disassembly disproves it. That is why this seems hard at first and turns out to be a plain overflow.
 
 Because it is static, the binary carries a huge amount of code, but a gadget scan showed the usual `pop rdi; ret` is absent.
@@ -68,6 +70,7 @@ pop rax; ret                   0x427eeb
 syscall; ret                   0x410f46
 read                           0x41feb0</code></pre>
 </div>
+
 Chain:
 
 1. `read(0, .bss, 8)` — load the string `/bin/sh` into writable memory. The extra pops after `rdi`/`rsi` are simply filler.

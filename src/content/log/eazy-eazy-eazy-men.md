@@ -41,6 +41,7 @@ The binary is a 64-bit ET_EXEC (no PIE), dynamically linked, with an executable 
 401332  leave
 401333  ret</code></pre>
 </div>
+
 The challenge text hints at both traps: "don't let sweet lies blind you" refers to the fake flag, and "a door locked with carelessness" is the `strcmp` gate that is trivially bypassed once you know the literal.
 
 `win()` prints a banner and calls `system("cat flag.txt")`, so it is a classic ret2win.
@@ -58,6 +59,7 @@ Offsets:
 saved rbp            rbp+0x00   -&gt; 0x40 bytes into the write
 return address       rbp+0x08   -&gt; 0x48 bytes into the write</code></pre>
 </div>
+
 There is no stack canary, so the return address can be replaced directly.
 
 ## Exploitation

@@ -31,12 +31,14 @@ checksec:
 g_libc_leak = GOT[puts]   -&gt; 0x4060
 gate1(); gate2(); gate3();</code></pre>
 </div>
+
 **Gate 1** reads 0x3f bytes into `rbp-0x50` and calls `printf(name)`. Two leaks are reachable:
 
 <div class="code">
 <pre><code>arg 15 -&gt; stack canary (ends in 0x00)
 arg 17 -&gt; return address into main = PIE base + 0x1ab4 (main = 0x1a30)</code></pre>
 </div>
+
 **Gate 2** prints the `puts` GOT entry with `printf("Debug leak: %p", ...)`. With Full RELRO the entry is resolved at load time, so it is the real `puts` address.
 
 **Gate 3** allows four attempts. Each attempt reads 0x3f bytes, strips the newline with `strcspn`, and calls `gate3_check`. On success it prints `Success!` and calls `vulnerable_function`; on failure it counts the attempt and sleeps.
@@ -52,17 +54,20 @@ There are two independent weaknesses.
 expected[i] = obfuscated_hash[i] ^ key
 memcmp(hash_forward(input), expected, 7)</code></pre>
 </div>
+
 `derive_key_byte()` XORs the low two bytes of `g_canary` and the low two bytes of `g_libc_leak`:
 
 <div class="code">
 <pre><code>key = (canary &amp; 0xff) ^ (canary &gt;&gt; 8 &amp; 0xff)
     ^ (puts &amp; 0xff)   ^ (puts &gt;&gt; 8 &amp; 0xff)</code></pre>
 </div>
+
 `obfuscated_hash` is a copy of the 7-byte `pure_hash` at `0x20d1`:
 
 <div class="code">
 <pre><code>31 a0 15 9d ae 32 2d</code></pre>
 </div>
+
 `hash_forward` applies eight recipe steps **per byte, independently** (recipe at `0x4010`):
 
 <div class="code">
@@ -71,6 +76,7 @@ memcmp(hash_forward(input), expected, 7)</code></pre>
   xor      rol3     add11     xor7f
   ror5     add22    rol1      mod 0xfb</code></pre>
 </div>
+
 Because the steps are per-byte, each password byte can be brute-forced independently (256 tries). `mod 0xfb` is not injective, so the solver simply picks the printable candidate.
 
 *Gate 3's success path overflows.* `vulnerable_function` does `read(0, rbp-0x50, 0x100)`, so the canary at `rbp-8` is at offset `0x48` and the return address at `0x58`.
@@ -88,6 +94,7 @@ One deployment detail matters: the shipped `libc.so.6` (`puts = 0x80e50`) is **n
 <pre><code>padding(0x48) | canary | saved rbp | ret | pop rdi; ret
 | "/bin/sh" | system</code></pre>
 </div>
+
 The bare `ret` handles 16-byte alignment for `system`. PIE is never needed: the chain uses libc gadgets only, which the `puts` leak already locates.
 
 Run `python3 exploit.py <host> <port> REMOTE` (add `GDB` for a debugger session):

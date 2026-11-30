@@ -38,6 +38,7 @@ The handout includes the source (`chall.c`), which is short enough to quote:
     }
 }</code></pre>
 </div>
+
 Two things matter:
 
 1. `printf(input)` passes attacker data as the **format string**, with no variadic arguments.
@@ -59,6 +60,7 @@ arg 23 -&gt; "L_MARKER"
 arg 24 -&gt; "..."          (8 bytes at a time)
 ...</code></pre>
 </div>
+
 The interesting subtlety is that args 1-3 sometimes contain the *tail* of the string (leftovers from the `fgets`/`strcspn` internals), so a naive `%p` scan can suggest the flag starts at arg 1. Checking the byte content is what shows the real start is arg 22.
 
 Because the line cap is 127 bytes, a single format string can hold roughly 15 `%N$lx` specifiers.
