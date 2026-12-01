@@ -693,26 +693,113 @@ main { flex: 1 0 auto; padding: 40px 0 96px; }
   background: var(--sunk);
   overflow: hidden;
 }
+
+/* ---- shared code blocks: Shiki + debugger transcripts ------------------- */
+/* Light is the default; the [data-theme="dark"] block below repaints every
+   token, so the panel reads as paper in light mode and as ink in dark mode
+   without re-highlighting on theme change. */
+.code {
+  --code-bg: #f4ecd9;
+  --code-fg: #241f19;
+  --code-hair: #d3c1a0;
+  --code-cap-bg: #ece1ca;
+  --code-cap-fg: #6f6047;
+  --code-term-bg: #f0e7d3;
+  --code-term-fg: #4a4336;
+  border-color: var(--code-hair);
+  background: var(--code-bg);
+}
+:root[data-theme="dark"] .code {
+  --code-bg: #14171c;
+  --code-fg: #d9d4c8;
+  --code-hair: #262b34;
+  --code-cap-bg: #1a1e25;
+  --code-cap-fg: #8b93a2;
+  --code-term-bg: #0f1217;
+  --code-term-fg: #b9c1cf;
+}
 .code-cap {
-  font-size: 12px;
-  color: var(--ink-2);
-  padding: 6px 14px;
-  border-bottom: 1px solid var(--hair);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  letter-spacing: .04em;
+  color: var(--code-cap-fg);
+  padding: 6px 10px 6px 14px;
+  background: var(--code-cap-bg);
+  border-bottom: 1px solid var(--code-hair);
+  white-space: nowrap;
+}
+.code-cap > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.code-copy {
+  margin-left: auto;
+  font: inherit;
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--code-cap-fg);
+  background: transparent;
+  border: 1px solid var(--code-hair);
+  border-radius: 2px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.code-copy:hover {
+  color: var(--cin-text);
+  border-color: currentColor;
 }
 .code pre {
   margin: 0;
   padding: 14px 16px;
+  /* shiki inlines its own background/foreground; the wrapper owns them */
+  background: transparent !important;
+  color: var(--code-fg) !important;
   font-family: var(--f-mono);
-  overflow-x: auto;
   font-size: 12.5px;
   line-height: 1.7;
+  overflow-x: auto;
   tab-size: 4;
 }
+.code pre code {
+  font-family: inherit;
+  font-size: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+/* dual theme: shiki writes the light colour inline and the dark one as a var */
+:root[data-theme="dark"] .code .shiki span {
+  color: var(--shiki-dark) !important;
+}
+/* debugger / terminal output is a log, not source */
+.code[data-kind="terminal"] {
+  background: var(--code-term-bg);
+}
+.code[data-kind="terminal"] pre {
+  color: var(--code-term-fg);
+}
+.code[data-kind="terminal"] .code-cap::before {
+  content: "❯";
+  font-size: 11px;
+  color: var(--cin-text);
+}
+
+/* debugger transcript tokens, painted by src/lib/shiki-post.mjs */
+.code[data-kind="terminal"] .g-prompt { color: var(--cin-text); }
+.code[data-kind="terminal"] .g-addr { color: var(--azure); }
+.code[data-kind="terminal"] .g-reg { color: var(--jade); }
+.code[data-kind="terminal"] .g-num { color: var(--gold); }
+.code[data-kind="terminal"] .g-sym { color: var(--cin-text); }
+.code[data-kind="terminal"] .g-note { color: var(--ink-2); font-style: italic; }
+.code[data-kind="terminal"] .g-str { color: var(--jade); }
+.code[data-kind="terminal"] .g-box { color: var(--hair); }
+:root[data-theme="dark"] .code[data-kind="terminal"] .g-note { color: #7d8796; }
+:root[data-theme="dark"] .code[data-kind="terminal"] .g-box { color: #3a4150; }
 .code code { background: none; border: 0; padding: 0; font-size: inherit; }
-.code .c { color: var(--ink-2); }
-.code .k { color: var(--cin-text); }
-.code .s { color: var(--jade); }
-.code .n { color: var(--azure); }
 
 .note {
   margin: 0 0 24px;

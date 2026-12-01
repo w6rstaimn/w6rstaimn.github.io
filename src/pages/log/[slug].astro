@@ -28,7 +28,7 @@ const sections = headings.filter((h) => h.depth === 2)
   current={post.id === logs[0]?.id ? 'writeup' : undefined}
   progress
 >
-  <article class="article">
+  <article class="article" data-post={post.id}>
     <div class="article-body">
       <header class="article-head">
         <div class="kicker">

@@ -44,6 +44,35 @@
     });
   });
 
+  // Copy button on the shared code blocks (no-op on pages without one)
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".code-copy");
+    if (!btn) return;
+    const pre = btn.closest(".code")?.querySelector("pre");
+    if (!pre) return;
+    const done = () => {
+      const prev = btn.textContent;
+      btn.textContent = "copied";
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    };
+    const text = pre.innerText;
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => { fallback(); done(); });
+    } else {
+      fallback();
+      done();
+    }
+  });
+
   // Reading progress + outline highlight
   const bar = document.querySelector(".progress");
   if (bar) {
