@@ -9,8 +9,11 @@
 <div class="code" data-lang="text" data-kind="terminal"><div class="code-cap"><span>text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="transcript"><code><span class="line">vuln_patched: ELF <span class="g-num">64</span>-bit LSB executable, x86-64, dynamically linked,</span>
 <span class="line">              interpreter ./<span class="g-sym">ld</span>-linux-x86-<span class="g-num">64</span>.so.2, not stripped</span>
 <span class="line"><span class="g-sym">libc</span>.so.<span class="g-num">6</span>:    GNU C Library (Ubuntu GLIBC 2.39-0ubuntu8.12)</span></code></pre></div>
-<p>The binary ships its own loader and libc, and <code>RUNPATH</code> is <code>.</code>, so the remote
-almost certainly uses those exact files.</p>
+<p>The binary ships its own loader and libc, and <code>RUNPATH</code> is <code>.</code>. Locally the
+patched binary loads <code>./libc.so.6</code> (glibc 2.39-0ubuntu8.12), and the leak
+offset matches that file. The remote run used the same offsets, which is the
+only evidence I have that the service runs the shipped files; I did not
+re-test the live service here.</p>
 <h2 id="2-program-analysis">2. Program Analysis</h2>
 <p><code>main</code> only sets stdio buffering and calls <code>portal_gate</code>:</p>
 <div class="code" data-lang="c"><div class="code-cap"><span>c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="shiki shiki-themes w6rst-light w6rst-dark" style="background-color:#f4ecd9;--shiki-dark-bg:#14171c;color:#241f19;--shiki-dark:#d9d4c8" tabindex="0"><code><span class="line"><span style="color:#A33218;--shiki-dark:#E0836C">void</span><span style="color:#2C5373;--shiki-dark:#8AB4D4"> portal_gate</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">(</span><span style="color:#A33218;--shiki-dark:#E0836C">void</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">)</span><span style="color:#6A5C49;--shiki-dark:#97A0AE"> {</span></span>
@@ -62,9 +65,11 @@ a stack pivot.</p>
 <p>The catch is the stack. <code>leave</code> sets <code>rsp = rbp</code>, so if <code>rbp = 0x404048</code>,
 then <code>gets</code>/<code>printf</code> run with their stack inside <code>.bss</code>. Two consequences:</p>
 <ul>
-<li>The RELRO segment is page-aligned read-only at <code>0x403000-0x403fff</code>. A call
-entered with <code>rsp = 0x404048</code> pushes down into that page and dies. Measured
-crash: <code>SIGSEGV</code> at <code>_IO_new_file_underflow</code> with <code>rsp = 0x403fa8</code>.</li>
+<li>The RW segment is covered by Partial RELRO from <code>0x403df8</code> to <code>0x404000</code>
+(<code>readelf -lW</code>), and <code>mprotect</code> works on whole pages, so the page at
+<code>0x403000</code> is read-only. A call entered with <code>rsp = 0x404048</code> pushes down
+into that page and dies. Measured crash: <code>SIGSEGV</code> at
+<code>_IO_new_file_underflow</code> with <code>rsp = 0x403fa8</code>.</li>
 <li>The first attempt wrote a pivot frame at <code>0x404030</code>; the <code>gets</code> NUL
 terminator landed on <code>0x404040</code>, which is the <code>stdin</code> <strong>copy relocation</strong>.
 Because the executable’s copy preempts libc’s <code>stdin</code>, every later <code>gets</code>
@@ -92,12 +97,14 @@ the stack.</li>
 <code>system</code>, <code>rsp = 0x404e28</code>, which is <code>8 mod 16</code>, so <code>system</code> gets a correctly
 aligned stack.</p>
 <h2 id="5-information-leaks">5. Information Leaks</h2>
-<p>The leak is <code>setvbuf@got</code>, parsed as the six nonzero bytes between the two
-literal parts of the format string:</p>
+<p>The leak is <code>setvbuf@got</code>, printed with <code>%s</code>, so it stops at the first NUL
+byte. When all six low bytes are nonzero the output is the full six bytes
+between the two literal parts of the format string:</p>
 <div class="code" data-lang="text" data-kind="terminal"><div class="code-cap"><span>text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="transcript"><code><span class="line">Password '&lt;<span class="g-num">6</span> bytes&gt;' is incorrect!</span></code></pre></div>
 <div class="code" data-lang="python"><div class="code-cap"><span>python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="shiki shiki-themes w6rst-light w6rst-dark" style="background-color:#f4ecd9;--shiki-dark-bg:#14171c;color:#241f19;--shiki-dark:#d9d4c8" tabindex="0"><code><span class="line"><span style="color:#241F19;--shiki-dark:#D9D4C8">libc</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">.</span><span style="color:#241F19;--shiki-dark:#D9D4C8">address </span><span style="color:#6A5C49;--shiki-dark:#97A0AE">=</span><span style="color:#2C5373;--shiki-dark:#8AB4D4"> u64</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">(</span><span style="color:#2C5373;--shiki-dark:#8AB4D4">raw</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">.</span><span style="color:#2C5373;--shiki-dark:#8AB4D4">ljust</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">(</span><span style="color:#7A5408;--shiki-dark:#D9B26A">8</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">,</span><span style="color:#A33218;--shiki-dark:#E0836C"> b</span><span style="color:#2A6450;--shiki-dark:#96BFA4">"</span><span style="color:#7A5408;--shiki-dark:#D9B26A">\x00</span><span style="color:#2A6450;--shiki-dark:#96BFA4">"</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">))</span><span style="color:#6A5C49;--shiki-dark:#97A0AE"> -</span><span style="color:#241F19;--shiki-dark:#D9D4C8"> libc</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">.</span><span style="color:#241F19;--shiki-dark:#D9D4C8">sym</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">[</span><span style="color:#2A6450;--shiki-dark:#96BFA4">"setvbuf"</span><span style="color:#6A5C49;--shiki-dark:#97A0AE">]</span></span></code></pre></div>
 <p>Validating <code>libc.address &amp; 0xfff == 0</code> detects a truncated leak (an embedded
-zero byte) or a libc mismatch. Against the live service the base was
+zero byte) or a libc mismatch. That is why the exploit retries with a fresh
+connection: a bad leak is discarded before the chain is sent. Against the live service the base was
 <code>0x7f589aa5f000</code>, confirming the shipped libc:</p>
 <div class="code" data-lang="text" data-kind="terminal"><div class="code-cap"><span>text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="transcript"><code><span class="line">setvbuf  <span class="g-addr">0x88550</span>   <span class="g-reg">ret</span>       0x2882f</span>
 <span class="line">pop <span class="g-reg">rdi</span>  <span class="g-addr">0x10f78b</span>  <span class="g-sym">system</span>    0x58750</span>
@@ -223,6 +230,10 @@ address (<code>0xffffef90f78b</code>) and a silent <code>SIGSEGV</code>. Use
 <span class="line">[+] <span class="g-sym">libc</span> = <span class="g-addr">0x7f589aa5f000</span></span>
 <span class="line">NVR{Re72LibC_1s_n0t_s0_E4syyyyy}</span>
 <span class="line">uid=<span class="g-num">1001</span>(ctf) gid=1001(ctf) groups=1001(ctf)</span></code></pre></div>
+<p>I re-ran the same chain locally against <code>vuln_patched</code> and the shipped
+<code>libc.so.6</code>: the leak resolved to a page-aligned base, the chain produced a
+shell, and <code>flag.txt</code> plus <code>id</code> printed. The local <code>flag.txt</code> is a dummy, so
+that run proves the mechanism, not the remote flag.</p>
 <h2 id="8-conclusion">8. Conclusion</h2>
 <p>The challenge hides its primitive in ordinary-looking code. There is no
 <code>pop rdi</code>, but <code>lea rax,[rbp-0x30]</code> appears twice: once feeding <code>gets</code>, once
